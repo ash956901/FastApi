@@ -2,31 +2,16 @@ from fastapi import FastAPI
 
 app=FastAPI()
 
-# Home Route
-@app.get("/")
-def home():
+## Dynamic routes
+
+## /users/1
+## /users/2 
+
+#Users Route
+@app.get("/users/{user_id}")
+def get_user(user_id:int):
     return {
-        "message":"Welcome to FASTAPI"
+        "user_id":user_id
     }
-
-# About Route
-@app.get("/about")
-def about():
-    return {
-        "message":"This is about"
-    }
-
-# Users Route
-@app.get("/users")
-def users():
-    return {
-        "users":["Mohit","Rohit"]
-    }
-
-# Dynamic Routes - With Path Parameters 
-#/users/1
-#/users/2
-#/users/3
-
 
 
