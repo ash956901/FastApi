@@ -2,16 +2,30 @@ from fastapi import FastAPI
 
 app=FastAPI()
 
-## Dynamic routes
+## Query Params 
 
-## /users/1
-## /users/2 
+## /users/1?price=100
 
-#Users Route
-@app.get("/users/{user_id}")
-def get_user(user_id:int):
+## Handling case when nothing is given 
+
+@app.get("/users")
+def get_users(name: str = None):
     return {
-        "user_id":user_id
+        "Name":name
     }
 
+## Default Values 
+@app.get("/products")
+def get_products(limit: int =10):
+    return {
+        "Products":limit
+    }
+
+## Multiple Query Params 
+@app.get("/items")
+def get_users(name:str=None,price:int=0):
+    return {
+        "name":name,
+        "price":price,
+    }
 
