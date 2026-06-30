@@ -1,21 +1,32 @@
-from fastapi import FastAPI
+from fastapi import FastAPI 
 from pydantic import BaseModel
 
 app=FastAPI()
 
-class User(BaseModel):
-    name:str
-    age:int 
-# @app.post("/create-user")
-# def create_user(name:str,age:int):
+## User Model 
+# class User(BaseModel):
+#     name:str
+#     age:int
+#     email:str 
+
+
+## Post Route 
+# @app.post("/create_user")
+# def create_user(user:User):
 #     return {
-#         "name":name,
-#         "age":age,
+#         "message":"user created",
+#         "data":user
 #     }
 
-@app.post("/create-user")
+class Address(BaseModel):
+    city:str
+    pincode:int
+
+class User(BaseModel):
+    name: str 
+    age: int 
+    address: Address
+
+@app.post("/create_user")
 def create_user(user:User):
-    return {
-        "message":"user created",
-        "userData":user,
-    }
+    return user 
