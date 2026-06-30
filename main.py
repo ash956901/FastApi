@@ -1,31 +1,21 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app=FastAPI()
 
-## Query Params 
+class User(BaseModel):
+    name:str
+    age:int 
+# @app.post("/create-user")
+# def create_user(name:str,age:int):
+#     return {
+#         "name":name,
+#         "age":age,
+#     }
 
-## /users/1?price=100
-
-## Handling case when nothing is given 
-
-@app.get("/users")
-def get_users(name: str = None):
+@app.post("/create-user")
+def create_user(user:User):
     return {
-        "Name":name
+        "message":"user created",
+        "userData":user,
     }
-
-## Default Values 
-@app.get("/products")
-def get_products(limit: int =10):
-    return {
-        "Products":limit
-    }
-
-## Multiple Query Params 
-@app.get("/items")
-def get_users(name:str=None,price:int=0):
-    return {
-        "name":name,
-        "price":price,
-    }
-
