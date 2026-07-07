@@ -1,62 +1,38 @@
-from fastapi import FastAPI 
-from pydantic import BaseModel 
+from fastapi import FastAPI
+from pydantic import BaseModel
 
 app=FastAPI()
 
-## Todo list to store todos 
-todos=[]
+# PUT /users/101?notify=true
+# {
+#     "name":"Mohit",
+#     "age":24
+# }
 
-## Todo Pydantic Model 
-class Todo(BaseModel):
-    id:int 
-    title:str 
-    completed:bool
+users=[]
 
+class User(BaseModel):
+    name:str 
+    age:int 
 
-## CRUD routes
-
-## Create Todo 
-@app.post("/todos")
-def create_todo(todo:Todo):
-    todos.append(todo)
+@app.post("/users")
+def create_user(user:User):
+    users.append(user)
     return {
-        "message":"todo created successfully",
-        "data":todo 
+        "message":"User Created",
+        "data":user 
     }
 
-## Read Todo 
-@app.get("/todos")
-def get_todos():
-    return todos
+@app.put("/users/{user_id}")
+def update_user(user_id:int,user:User,notify:bool=False):
+    if user_id < len(users):
+        users[user_id]=user
+        return {
+            "message":"User updated",
+            "notify":notify,
+            "data":user 
+        }
+    return {
+        "error":"User not found" 
+    }
 
-## Read todo by id 
-@app.get("/todos/{todo_id}")
-def get_todo(todo_id:int):
-        todo=list(filter(lambda x:x.id==todo_id,todos))
-        return todo
-
-
-## Update todo 
-@app.put("/todos/{todo_id}")
-def update_todo(todo_id:int,updated_todo:Todo):
-     for index,todo in enumerate(todos):
-          if todo.id==todo_id:
-               todos[index]=updated_todo
-               return {
-                     "message":"Data Updated",
-                     "data": updated_todo
-                }
-     return {"error":"Todo not found"}
-
-## Delete todo 
-@app.delete("/todos/{todo_id}")
-def delete_todo(todo_id:int):
-     for index,todo in enumerate(todos):
-          if todo.id==todo_id:
-               todos.pop(index)
-               return {
-                    "message": "data removed successfully"
-               }
-     return {
-          "error":"Todo not found"
-     }
