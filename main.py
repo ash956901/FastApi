@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine,Column,Integer,String
 from sqlalchemy.orm import sessionmaker,declarative_base,Session
-from fastapi import FastAPI,Depends
+from fastapi import FastAPI,Depends,HTTPException
 
 app=FastAPI()
 
@@ -50,3 +50,20 @@ def create_todo(title:str,db:Session=Depends(get_db)):
         "message":"Todo Created",
         "data":todo
     } 
+
+# Read all data 
+@app.get("/todos")
+def get_todos(db:Session=Depends(get_db)):
+    todos=db.query(Todo).all() 
+    return {
+        "Total":len(todos),
+         "data":todos
+    }
+
+# Read data by id 
+@app.get("/todos/{todo_id}")
+def get_todo(db:Session=Depends(get_db),todo_id=int):
+    todo=db.query(Todo).filter(Todo.id == todo_id).first()
+    if not todo:
+        raise HTTPException(status_code=404,detail="todo not found")
+    return todo
