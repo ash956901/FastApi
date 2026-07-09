@@ -1,48 +1,30 @@
-## Python code for web crawling 
-# import requests 
-# from bs4 import BeautifulSoup 
+from fastapi import FastAPI,Request
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+from fastapi.responses import JSONResponse
 
-# url = "http://example.com"
+app= FastAPI() 
 
-# response=requests.get(url)
+# Limiter Setup 
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter=limiter 
 
-# soup= BeautifulSoup(response.text,"html.parser") 
+# Error Handle
+@app.exception_handler(RateLimitExceeded)
+def rate_limit_handler(request:Request,exc:RateLimitExceeded):
+    return JSONResponse(
+        status_code=429, 
+        content={
+            "detail":"Too many requests"
+        }
+    )
 
-# print(soup.title.text)
-
-from fastapi import FastAPI
-import requests 
-from bs4 import BeautifulSoup 
-import time 
-
-app=FastAPI() 
-
-# Cache Storage
-cache_data=[]
-last_fetch=0 
-
-@app.get("/news")
-def get_news(): 
-    global cache_data, last_fetch
-    start=time.time() 
-    if time.time()-last_fetch > 60: 
-        print("Fetching Fresh Data")
-        url="https://news.ycombinator.com/"
-        response=requests.get(url)
-        soup=BeautifulSoup(response.text,"html.parser")
-        cache_data=[
-            item.text for item in soup.find_all("span",class_="titleline")
-        ]
-        last_fetch=time.time() 
-    else: 
-        print("Using cache data")
-
-    end=time.time()
-    time_taken=round(end-start,4)
-    print("Time Taken: ",time_taken)
-
+# Rate limiter api 
+@app.get("/data")
+@limiter.limit("5/minute")
+def get_data(request:Request):
     return {
-        "time_taken":time_taken,
-        "data":cache_data[:5]
+        "message": "success"
     }
-    
+
