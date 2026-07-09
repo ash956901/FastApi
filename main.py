@@ -1,27 +1,30 @@
+## Python code for web crawling 
 # import requests 
+# from bs4 import BeautifulSoup 
 
-# response=requests.get("https://jsonplaceholder.typicode.com/posts/1")
+# url = "http://example.com"
 
-# data=response.json() 
+# response=requests.get(url)
 
-# print(data)
+# soup= BeautifulSoup(response.text,"html.parser") 
 
-from fastapi import FastAPI,HTTPException
+# print(soup.title.text)
+
+from fastapi import FastAPI
 import requests 
+from bs4 import BeautifulSoup 
 
 app=FastAPI() 
 
-# Get all data 
-@app.get("/posts")
-def get_posts():
-    url="https://jsonplaceholder.typicode.com/posts"
-    response=requests.get(url).json()
-    return response
+@app.get("/news")
+def get_news(): 
+    url="https://indianexpress.com/"
+    response=requests.get(url)
+    soup = BeautifulSoup(response.text,"html.parser")
+    title=[]
+    for item in soup.find_all("h1",class_="o-breaking-news__title ts-3"):
+        title.append(item.text)
 
-@app.get("/posts/{post_id}")
-def get_post(post_id:int):
-    url= f"https://jsonplaceholder.typicode.com/posts/{post_id}"
-    response=requests.get(url).json()
-    if response.status_code!=200:
-        raise HTTPException(status_code=404,detail="page not found")
-    return response
+    return{
+        "news":title[:5]
+    }
