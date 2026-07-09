@@ -1,12 +1,24 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+# import os 
+from config import settings
+
+# from dotenv import load_dotenv
+
+# read the env variables 
+# load_dotenv() 
 
 app=FastAPI() 
 
-# Allowed Origins (Front-end URL)
-origins=[
-    "http://localhost:5173"
-]
+# setup env 
+# SECRET_KEY=os.getenv("SECRET_KEY")
+# DB_URL=os.getenv("DB_URL")
+# origins=os.getenv("ORIGINS")
+
+# setup env from config file 
+origins=settings.origins
+DB_URL=settings.DB_URL
+SECRET_KEY=settings.SECRET_KEY
 
 app.add_middleware(
     CORSMiddleware,
