@@ -17,14 +17,21 @@ from bs4 import BeautifulSoup
 app=FastAPI() 
 
 @app.get("/news")
-def get_news(): 
-    url="https://indianexpress.com/"
+def get_news(page:int=1,limit:int=5): 
+    url="https://news.ycombinator.com/"
     response=requests.get(url)
     soup = BeautifulSoup(response.text,"html.parser")
     title=[]
-    for item in soup.find_all("h1",class_="o-breaking-news__title ts-3"):
+    for item in soup.find_all("span",class_="titleline"):
         title.append(item.text)
 
+    # Pagination Logic 
+    start = (page-1)*limit
+    end = start+limit 
+
     return{
-        "news":title[:5]
+        "page":page,
+        "limit":limit, 
+        "total":len(title),
+        "data":title[start:end]
     }
