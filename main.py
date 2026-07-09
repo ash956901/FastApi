@@ -1,32 +1,21 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app=FastAPI()
 
-# Home Route
-@app.get("/")
-def home():
+class User(BaseModel):
+    name:str
+    age:int 
+# @app.post("/create-user")
+# def create_user(name:str,age:int):
+#     return {
+#         "name":name,
+#         "age":age,
+#     }
+
+@app.post("/create-user")
+def create_user(user:User):
     return {
-        "message":"Welcome to FASTAPI"
+        "message":"user created",
+        "userData":user,
     }
-
-# About Route
-@app.get("/about")
-def about():
-    return {
-        "message":"This is about"
-    }
-
-# Users Route
-@app.get("/users")
-def users():
-    return {
-        "users":["Mohit","Rohit"]
-    }
-
-# Dynamic Routes - With Path Parameters 
-#/users/1
-#/users/2
-#/users/3
-
-
-
