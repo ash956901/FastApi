@@ -1,87 +1,46 @@
-from fastapi import FastAPI,HTTPException,Depends
-from jose import jwt,JWTError
-from fastapi.security import OAuth2PasswordBearer,OAuth2PasswordRequestForm
-from datetime import datetime,timedelta,timezone
-from passlib.context import CryptContext
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.staticfiles import StaticFiles 
+import os 
+import shutil 
 
-app=FastAPI()
+app=FastAPI() 
 
-# JWT Config 
-SECRET_KEY="mysecret"
-ALGORITHM="HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES=30 
+# Step-1: Ensure uploads folder exist 
+UPLOAD_DIR="uploads"
+if not os.path.exists(UPLOAD_DIR):
+    os.makedirs(UPLOAD_DIR)
 
-# Password Hashing setup 
-pwd_context=CryptContext(schemes=["bcrypt"],deprecated="auto")
+# Step-2: Static File Setup 
+# URL: http://127.0.0.1:8080/files/<file_name> 
+app.mount("/files",StaticFiles(directory=UPLOAD_DIR),name="files")
 
-# OAuth Setup 
-oauth2_schema=OAuth2PasswordBearer(tokenUrl="login")
-
-# Dummy User DB 
-fake_user_db = {
-    "admin":{
-        "username":"admin",
-        "hashed_password":pwd_context.hash("1234")
-    }
-}
-
-# Hash Password 
-def hash_password(password:str):
-    return pwd_context.hash(password)
-
-# Verify Password 
-def verify_password(plain_password:str,hashed_password:str):
-    return pwd_context.verify(plain_password,hashed_password)
-
-
-# Create Token 
-def create_token(data:dict):
-    to_encode=data.copy()
-    expire=datetime.now(timezone.utc) + timedelta(minutes=30)
-    to_encode.update({
-        "exp":expire
-    })
-    token=jwt.encode(to_encode,SECRET_KEY,algorithm=ALGORITHM)
-    return token 
-
-# Login API (OAuth2 Form )
-@app.post("/login")
-def login(form_data: OAuth2PasswordRequestForm=Depends()):
-    user=fake_user_db.get(form_data.username)
-    if not user or not verify_password(form_data.password,user["hashed_password"]):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid username or password"
-        )
-    access_token=create_token({
-        "sub":form_data.username
-    })
-
+# Step-3: Upload File api 
+@app.post("/upload")
+def upload_file(file:UploadFile=File(...)):
+    filename= file.filename 
+    file_path= os.path.join(UPLOAD_DIR,filename)
+    if not filename:
+        raise HTTPException(status_code=400,detail="File not selected")
+    with open(file_path,"wb") as buffer:
+        shutil.copyfileobj(file.file,buffer)
+        return {
+            "message":"File uploaded successfully",
+            "fileName":filename,
+            "file_url": f"http://127.0.0.1:8000/files/{filename}"
+        }
+    
+# Step-4: Get File Url Api 
+@app.get("/files/{filename}")
+def get_file(filename:str):
+    file_path=os.path.join(UPLOAD_DIR,filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404,detail="File not found")
     return {
-        "access_token":access_token,
-        "token_type":"bearer"
+        "file_url":f"http://127.0.0.1:8000/files/{filename}"
     }
 
-
-# Token Verify 
-def verify_token(token:str=Depends(oauth2_schema)):
-    try:
-        payload=jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHM])
-        username:str=payload.get("sub")
-        if username is None: 
-            raise HTTPException(
-                status_code=401,
-                detail="invalid token"
-            )
-        return username 
-    except JWTError:
-        raise HTTPException(status_code=401,detail="invalid token ")
-
-
-# Protected Route 
-@app.get("/protected")
-def secure_data(user=Depends(verify_token)):
+@app.get("/")
+def home():
     return {
-        "message":"secure data accessed",
-        "user":user 
+        "message":"File Upload api running "
     }
